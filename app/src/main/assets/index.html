@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050d18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Jhandu Card Game</title>
+<script>
+window.addEventListener('error', function(e) {
+  try {
+    var b = document.getElementById('errbox');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'errbox';
+      b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7f1d1d;color:#fff;font:12px/1.4 sans-serif;padding:10px;border-radius:10px';
+      document.body.appendChild(b);
+    }
+    b.textContent = 'Game error: ' + (e.message || 'unknown');
+  } catch (x) {}
+});
+</script>
+<style>
+:root{color-scheme:dark;--lowt:62%;--cw:clamp(56px,min(22vw,16vh),118px);--av:clamp(44px,min(12vw,10vh),68px);--gold:#f5c542}
+/* ===== TABLE THEMES ===== */
+:root,body{
+ --bg1:#0f2a44;--bg2:#06121f;--bg3:#02060c;
+ --rim1:#7a4a1e;--rim2:#3b200b;--rim3:#1d0f04;--rimd1:#1a0d03;--rimd2:#0d0602;--rimhi:rgba(255,220,150,.4);--rglow:0 0 0 0 transparent;
+ --f1:#13935a;--f2:#0b6b3d;--f3:#064626;--f4:#032a16;--fin:#0a3b20;--fring:#c8921a55;--fline:rgba(253,224,138,.28);--ftxt:rgba(253,224,138,.18);
+ --pb:#f5c542;--pbg:rgba(0,0,0,.78);--plbl:#fbbf24;--pnum:#fde68a;
+ --ca1:#fcd34d;--ca2:#b5820e;--cb1:#f87171;--cb2:#991b1b;--cc1:#60a5fa;--cc2:#1e3a8a;
+ --bk1:#0f2a6b;--bk2:#c9a227;--bk3:#0b1d4d;
+ --spot:rgba(255,255,255,.05);--stud:#f5c542;--studOp:0;--neon:#a855f7;--neonOp:0;--sweep:rgba(255,255,255,.12);
+ --stk:1;--potk:1;--crown:"";--hb:rgba(245,197,66,.2);
+}
+body[data-tier="2"]{
+ --bg1:#0d3030;--bg2:#071c1f;--bg3:#020c0d;
+ --rim1:#9a5a24;--rim2:#4a1f0a;--rim3:#200b03;--rimd1:#2b1205;--rimd2:#130703;--rimhi:rgba(255,210,140,.5);
+ --f1:#17b093;--f2:#0d7f6c;--f3:#07523f;--f4:#032b24;--fin:#06362d;--fring:#e5b53aaa;--fline:rgba(253,230,138,.38);--ftxt:rgba(167,243,208,.2);
+ --pb:#e5b53a;--pbg:rgba(0,20,20,.8);--plbl:#fcd34d;
+ --ca1:#fde68a;--ca2:#b5820e;--cb1:#5eead4;--cb2:#0f766e;--cc1:#fcd34d;--cc2:#92600a;
+ --bk1:#0b4a4a;--bk2:#e0b73a;--bk3:#072f33;--spot:rgba(180,255,240,.09);--stk:1.05;--hb:rgba(229,181,58,.3);
+}
+body[data-tier="3"]{
+ --bg1:#101a3a;--bg2:#080d22;--bg3:#03050f;
+ --rim1:#f0c04a;--rim2:#a87414;--rim3:#5a3a06;--rimd1:#6b4608;--rimd2:#2f1d02;--rimhi:rgba(255,240,170,.7);
+ --f1:#2f5fe0;--f2:#1d44b0;--f3:#132d7c;--f4:#0a1a4a;--fin:#0a1a4a;--fring:#f5c542cc;--fline:rgba(253,224,138,.35);--ftxt:rgba(191,219,254,.2);
+ --pb:#f5c542;--pbg:linear-gradient(#18306a,#0a1636);--plbl:#fcd34d;--pnum:#fff3b0;
+ --ca1:#fcd34d;--ca2:#b5820e;--cb1:#93c5fd;--cb2:#1d4ed8;--cc1:#60a5fa;--cc2:#1e3a8a;
+ --bk1:#14307a;--bk2:#f5c542;--bk3:#0a1a4a;--spot:rgba(191,219,254,.11);--stud:#fde68a;--studOp:.85;--stk:1.15;--potk:1.05;--hb:rgba(245,197,66,.4);
+}
+body[data-tier="4"]{
+ --bg1:#2a0c14;--bg2:#16060b;--bg3:#070204;
+ --rim1:#f6d56f;--rim2:#b88416;--rim3:#6b4708;--rimd1:#7a5208;--rimd2:#3a2603;--rimhi:rgba(255,245,190,.8);--rglow:0 0 26px rgba(245,197,66,.35);
+ --f1:#d9293f;--f2:#a01426;--f3:#6e0b19;--f4:#3d050d;--fin:#3d050d;--fring:#f5c542;--fline:rgba(253,224,138,.4);--ftxt:rgba(254,202,202,.2);
+ --pb:#fcd34d;--pbg:linear-gradient(#5a0d1a,#25050b);--plbl:#fde68a;--pnum:#fff3b0;
+ --ca1:#fde047;--ca2:#b5820e;--cb1:#f87171;--cb2:#991b1b;--cc1:#fcd34d;--cc2:#92600a;
+ --bk1:#7a1020;--bk2:#f5c542;--bk3:#3d050d;--spot:rgba(255,214,150,.13);--stud:#fff3b0;--studOp:1;--sweep:rgba(255,235,170,.14);--stk:1.3;--potk:1.12;--hb:rgba(245,197,66,.5);
+}
+body[data-tier="5"]{
+ --bg1:#1a0b2e;--bg2:#0b0516;--bg3:#030108;
+ --rim1:#e5e7eb;--rim2:#7b8794;--rim3:#2d333b;--rimd1:#3b434d;--rimd2:#171a1f;--rimhi:rgba(255,255,255,.85);--rglow:0 0 34px rgba(168,85,247,.5);
+ --f1:#2c2340;--f2:#19132a;--f3:#0e0a18;--f4:#050308;--fin:#120c1e;--fring:#a855f7bb;--fline:rgba(192,132,252,.5);--ftxt:rgba(216,180,254,.2);
+ --pb:#c084fc;--pbg:linear-gradient(#2a1450,#0d0618);--plbl:#e9d5ff;--pnum:#f5e1ff;
+ --ca1:#e9d5ff;--ca2:#7e22ce;--cb1:#f0abfc;--cb2:#86198f;--cc1:#67e8f9;--cc2:#0e7490;
+ --bk1:#1f1235;--bk2:#c084fc;--bk3:#0e0a14;--spot:rgba(192,132,252,.14);--stud:#e9d5ff;--studOp:.7;--neon:#c026d3;--neonOp:.9;--sweep:rgba(216,180,254,.16);--stk:1.4;--potk:1.2;--crown:"♛ ";--hb:rgba(192,132,252,.5);
+}
+body[data-tier="6"]{
+ --bg1:#2a1d05;--bg2:#140d02;--bg3:#050301;
+ --rim1:#fff0a8;--rim2:#e0a82e;--rim3:#8a5a00;--rimd1:#8a5a00;--rimd2:#3d2700;--rimhi:#fff;--rglow:0 0 40px rgba(245,197,66,.6);
+ --f1:#2b2415;--f2:#15110a;--f3:#0a0805;--f4:#030201;--fin:#1a1405;--fring:#f5c542;--fline:rgba(253,224,138,.55);--ftxt:rgba(253,224,138,.22);
+ --pb:#fde047;--pbg:linear-gradient(#2a1d05,#0a0602);--plbl:#fde68a;--pnum:#fff3b0;
+ --ca1:#fde68a;--ca2:#b5820e;--cb1:#52525b;--cb2:#09090b;--cc1:#fcd34d;--cc2:#92600a;
+ --bk1:#0a0a0a;--bk2:#f5c542;--bk3:#1a1405;--spot:rgba(255,230,150,.16);--stud:#fff3b0;--studOp:1;--neon:#fde047;--neonOp:.95;--sweep:rgba(255,236,170,.2);--stk:1.5;--potk:1.3;--crown:"👑 ";--hb:rgba(253,224,71,.6);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#030a14;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
+#app{height:100%;display:flex;flex-direction:column;max-width:1280px;margin:0 auto;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);background:radial-gradient(ellipse at 50% 30%,var(--bg1) 0%,var(--bg2) 60%,var(--bg3) 100%)}
+
+/* Header */
+.hdr{flex:none;height:52px;display:flex;align-items:center;gap:6px;padding:4px 8px;z-index:20;background:rgba(5,13,24,0.82);border-bottom:1px solid var(--hb)}
+.ib{width:36px;height:36px;border-radius:10px;border:1px solid #7a5a16;background:linear-gradient(#25384f,#122033);color:#fde68a;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.ib:active{transform:scale(.94)}
+#hLeave{border-color:#7f1d1d;background:linear-gradient(#5b2a2a,#2a1212);color:#fecaca}
+
+.tinfo{flex:1;min-width:0;text-align:center;font-size:13px;font-weight:800;color:#fcd34d;line-height:1.2}
+.tinfo small{display:block;color:#cbd5e1;font-weight:700;font-size:11px}
+
+.pill{display:flex;align-items:center;gap:6px;background:#0b1626;border:1.5px solid #b8891d;border-radius:99px;padding:5px 12px;font-weight:900;font-size:13px;color:#fde68a;font-family:inherit;flex:none}
+/* Big Attractive Free Gift / Watch Ad Button on Table */
+.pill.adpill{border:2px solid #facc15;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:13px;padding:6px 14px;cursor:pointer;box-shadow:0 0 14px rgba(34,197,94,.55);transition:transform .15s}
+.pill.adpill.ready{animation:bigGiftPulse 1.1s infinite alternate}
+.pill.adpill.cool{border-color:#38bdf8;background:linear-gradient(#0c4a6e,#082f49);color:#bae6fd;box-shadow:none;animation:none}
+.pill.adpill:active{transform:scale(.95)}
+@keyframes bigGiftPulse{from{transform:scale(1);box-shadow:0 0 10px rgba(250,204,21,.6)}to{transform:scale(1.06);box-shadow:0 0 22px rgba(74,222,128,.95)}}
+
+.coin{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5c542 45%,#b5820e);border:1px dashed #fff8;vertical-align:middle;flex:none}
+
+/* Table */
+#tableWrap{flex:1;min-height:0;position:relative;margin:2px 6px;perspective:1100px;perspective-origin:50% 25%}
+#scene{position:absolute;inset:0;transform-style:preserve-3d}
+#tbl{position:absolute;left:2%;right:2%;top:4%;bottom:6%;transform:rotateX(18deg);transform-origin:50% 90%;transform-style:preserve-3d}
+#rim{position:absolute;inset:0;border-radius:50%;background:linear-gradient(160deg,var(--rim1),var(--rim2) 55%,var(--rim3));box-shadow:0 14px 0 var(--rimd1),0 20px 0 var(--rimd2),0 40px 50px rgba(0,0,0,.8),var(--rglow),inset 0 2px 3px var(--rimhi)}
+#rim:before{content:"";position:absolute;inset:1.6%;border-radius:50%;border:5px dotted var(--stud);opacity:var(--studOp);pointer-events:none}
+#rim:after{content:"";position:absolute;inset:.7%;border-radius:50%;border:3px solid var(--neon);box-shadow:0 0 12px var(--neon);opacity:var(--neonOp);pointer-events:none}
+#felt{position:absolute;inset:3.2%;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,var(--f1) 0%,var(--f2) 45%,var(--f3) 80%,var(--f4) 100%);box-shadow:inset 0 0 50px rgba(0,0,0,.8),inset 0 0 0 3px var(--fin),inset 0 0 0 5px var(--fring)}
+#felt:before{content:"";position:absolute;inset:14%;border-radius:50%;border:2px dashed var(--fline)}
+#felt:after{content:"JHANDU CARD GAME";position:absolute;left:0;right:0;top:58%;text-align:center;font-weight:900;letter-spacing:2px;font-size:clamp(10px,2.5vmin,18px);color:var(--ftxt)}
+#sweep{display:none;position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0deg,transparent 300deg,var(--sweep) 335deg,transparent 360deg);animation:sweepRot 8s linear infinite}
+body[data-tier="4"] #sweep,body[data-tier="5"] #sweep,body[data-tier="6"] #sweep{display:block}
+@keyframes sweepRot{to{transform:rotate(360deg)}}
+#spot{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 60% 48% at 50% 36%,var(--spot) 0%,transparent 70%)}
+#over{position:absolute;inset:0;z-index:5}
+
+#flash{position:absolute;inset:0;z-index:40;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,#fff8c4,rgba(245,197,66,.55) 40%,transparent 75%)}
+#flash.on{animation:flashA 1s ease-out}
+@keyframes flashA{0%{opacity:.95}100%{opacity:0}}
+#upg{position:absolute;left:50%;top:22%;transform:translate(-50%,0) scale(.6);z-index:41;opacity:0;pointer-events:none;white-space:nowrap;background:linear-gradient(135deg,#fff3b0,#f59e0b 55%,#b45309);color:#111;font-weight:950;font-size:clamp(12px,3.4vmin,18px);padding:6px 20px;border-radius:99px;border:2px solid #fff;box-shadow:0 0 24px rgba(245,197,66,.9)}
+#upg.on{animation:upgA 2.4s ease forwards}
+@keyframes upgA{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-8px) scale(1)}}
+#cdn{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:35;pointer-events:none;font-weight:950;font-size:clamp(60px,22vmin,140px);color:#fde68a;text-shadow:0 0 30px rgba(245,197,66,.9),0 6px 0 #7a5208,0 10px 20px #000;opacity:0}
+#cdn.on{animation:cdA 1s ease-out forwards}
+@keyframes cdA{0%{opacity:0;transform:translate(-50%,-50%) scale(2)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.8)}}
+
+/* Pot Box */
+#potBox{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);text-align:center;z-index:3;pointer-events:none}
+.stack{position:relative;height:22px;width:50px;margin:0 auto -2px;transform:scale(var(--stk));transform-origin:50% 100%}
+.stack i{position:absolute;left:0;width:50px;height:13px;border-radius:50%;background:linear-gradient(var(--ca1),var(--ca2));border:2px dashed #fff9;box-shadow:0 2px 0 var(--ca2),0 3px 4px #0008}
+.stack i:nth-child(1){bottom:0}.stack i:nth-child(2){bottom:4px;background:linear-gradient(var(--cb1),var(--cb2))}.stack i:nth-child(3){bottom:8px}.stack i:nth-child(4){bottom:12px;background:linear-gradient(var(--cc1),var(--cc2))}
+.potnum{position:relative;background:var(--pbg);border:1.5px solid var(--pb);border-radius:12px;padding:2px 12px 3px;box-shadow:0 4px 12px #000a}
+.potlbl{font-size:11px;font-weight:800;color:var(--plbl)}
+#pot{font-size:calc(clamp(15px,4vmin,24px)*var(--potk));font-weight:900;color:var(--pnum);font-variant-numeric:tabular-nums}
+.stk{font-size:10px;color:#d1d5db;font-weight:700}
+#banner{position:absolute;left:50%;top:56%;transform:translateX(-50%);max-width:80%;text-align:center;font-weight:800;font-size:clamp(11px,2.6vmin,15px);color:#fef3c7;text-shadow:0 2px 4px #000;z-index:3;pointer-events:none}
+
+/* Seat Positions & Full-Face Turn Indicator */
+.seat{position:absolute;z-index:4;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);transition:opacity .3s,filter .3s;pointer-events:none}
+.seat.me{left:50%;bottom:2px;top:auto;transform:translateX(-50%);z-index:6;pointer-events:auto}
+.seat.bot{pointer-events:auto;cursor:pointer}
+.seat.fold{opacity:.42;filter:grayscale(.8)}
+.seat.gift-target .avwrap{animation:targetPulse .6s infinite alternate;cursor:crosshair}
+@keyframes targetPulse{from{transform:scale(1);box-shadow:0 0 10px #facc15}to{transform:scale(1.14);box-shadow:0 0 26px #facc15,0 0 40px #f59e0b}}
+
+.avwrap{position:relative;width:var(--av);height:var(--av);border-radius:50%;transition:transform .25s ease,box-shadow .25s ease;--turn-col:#22c55e}
+.avwrap .av{position:absolute;inset:2px;border-radius:50%;overflow:hidden;background:#1e293b;border:3px solid rgba(255,255,255,.65);box-shadow:0 5px 10px #000a;transition:all .25s ease}
+/* 50 Human Photos Sprite */
+.av-photo{width:100%;height:100%;background-image:url('image.jpg');background-size:1000% 500%;background-repeat:no-repeat}
+
+/* Full Face Round Turn Highlight with Colour Change */
+.turn-glow{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s,background-color .25s,box-shadow .25s;z-index:3}
+.avwrap.on{transform:scale(1.12)}
+.avwrap.on .av{border-color:var(--turn-col);box-shadow:0 0 18px var(--turn-col),0 0 32px var(--turn-col)}
+.avwrap.on .turn-glow{opacity:1;border:4px solid var(--turn-col);background:radial-gradient(circle,transparent 30%,var(--turn-col) 100%);box-shadow:0 0 22px var(--turn-col),inset 0 0 18px var(--turn-col);animation:fullFacePulse .75s infinite alternate}
+@keyframes fullFacePulse{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.06)}}
+
+.dealer{position:absolute;right:-5px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:#fff;color:#111;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px #000a;z-index:5}
+.nm{font-size:clamp(10px,2.3vmin,12.5px);font-weight:800;margin-top:2px;text-shadow:0 1px 2px #000;white-space:nowrap;text-align:center;line-height:1.15}
+.nm small{display:block;font-size:9px;color:#cbd5e1;font-weight:600;max-width:115px;overflow:hidden;text-overflow:ellipsis}
+.ch{font-size:clamp(9px,2.2vmin,11.5px);font-weight:900;color:#fde68a;display:flex;gap:3px;align-items:center;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+.ch:before{content:"";width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5c542 50%,#b5820e)}
+.st{font-size:clamp(9px,2.1vmin,10.5px);font-weight:800;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.7);color:#d1d5db;margin-top:1px;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st.seen{color:#fde68a}.st.pack{color:#fca5a5}.st.win{background:#facc15;color:#111}
+
+.tag{position:absolute;top:-22px;left:50%;transform:translateX(-50%) scale(.7);background:linear-gradient(135deg,#fff3b0 0%,#f59e0b 50%,#b45309 100%);color:#09090b;font-weight:950;font-size:13px;padding:3px 14px;border-radius:99px;z-index:30;white-space:nowrap;display:none;box-shadow:0 0 22px rgba(245,197,66,.9),0 4px 10px #000;border:2px solid #fff}
+.seat.won .tag{display:block;animation:winFlap .5s cubic-bezier(.175,.885,.32,1.275) forwards}
+@keyframes winFlap{0%{opacity:0;transform:translateX(-50%) translateY(12px) scale(.4)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.1)}}
+
+.bubble{position:absolute;left:50%;top:100%;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;font-size:11px;padding:3px 10px;border-radius:99px;white-space:nowrap;z-index:20;display:none;box-shadow:0 2px 6px #000a}
+.bubble.on{display:block;animation:pop .25s}
+.seat.me .bubble{top:-34px}
+@keyframes pop{from{transform:translateX(-50%) scale(.5);opacity:0}}
+
+/* Gift Box Button on Left of Human Player */
+#myGiftBtn{position:absolute;right:100%;bottom:6px;margin-right:10px;width:50px;height:50px;border-radius:14px;border:2px solid #facc15;background:linear-gradient(135deg,#7c2d12,#c2410c);color:#fff;font-size:24px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(245,158,11,.55);z-index:12;transition:transform .15s}
+#myGiftBtn span{font-size:9px;font-weight:900;color:#fef08a;margin-top:-2px}
+#myGiftBtn:active{transform:scale(.92)}
+
+/* Gift Picker Panel (9 Gifts from gift.jpg) */
+#giftPicker{position:absolute;left:50%;bottom:95px;transform:translateX(-50%);z-index:60;background:rgba(10,18,32,.96);border:2px solid #f5c542;border-radius:16px;padding:10px;box-shadow:0 12px 35px #000;width:min(340px,92vw);text-align:center}
+#giftPicker h4{margin:0 0 8px;font-size:13px;color:#fde68a}
+.gift-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center}
+.gitem{width:52px;height:52px;border-radius:12px;border:1.5px solid #b8891d;background-image:url('gift.jpg');background-size:500% 200%;background-repeat:no-repeat;cursor:pointer;transition:transform .15s,border-color .15s;background-color:#1e293b}
+.gitem:hover,.gitem.sel{transform:scale(1.12);border-color:#4ade80;box-shadow:0 0 12px #4ade80}
+#giftHint{font-size:11px;color:#86efac;font-weight:800;margin-top:8px}
+
+/* Flying Gift (Slow Fly -> 2 Sec Hold -> Fade) */
+.fgift-sprite{position:absolute;width:64px;height:64px;border-radius:14px;border:2px solid #fde047;background-image:url('gift.jpg');background-size:500% 200%;background-repeat:no-repeat;z-index:55;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.8),0 0 18px rgba(250,204,21,.7);transition:left 1.35s cubic-bezier(.25,.8,.25,1),top 1.35s cubic-bezier(.25,.8,.25,1),transform 1.35s ease,opacity .4s ease}
+
+/* Cards (3D) */
+.cw{perspective:700px;display:block;flex:none}
+.card3{position:relative;width:var(--w,var(--cw));height:calc(var(--w,var(--cw))*1.4);transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.3,.5,1)}
+.card3.up{transform:rotateY(180deg)}
+.card3 .f,.card3 .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+.card3 .f{transform:rotateY(180deg)}
+.card3 svg{width:100%;height:100%;display:block}
+.cw.deal{animation:dealIn .55s cubic-bezier(.2,.9,.3,1) both}
+@keyframes dealIn{from{opacity:0;transform:translateY(-34vh) scale(.35) rotate(140deg)}}
+.mycards{display:flex;justify-content:center;padding-bottom:4px;--w:var(--cw);pointer-events:auto;cursor:pointer}
+.mycards .cw{margin-left:calc(var(--w)*-.22);transform:rotate(var(--rot,0deg));transform-origin:50% 130%;transition:transform .18s}
+.mycards .cw:first-child{margin-left:0}
+.mycards .cw:hover{transform:rotate(var(--rot,0deg)) translateY(-8px)}
+.seat.fold .mycards{opacity:.35}
+.bcards{position:absolute;top:50%;transform:translateY(-50%);display:flex;--w:calc(var(--cw)*.38);z-index:1}
+.bcards.show{--w:calc(var(--cw)*.6)}
+.seat.sr .bcards{left:100%;margin-left:5px}
+.seat.sl .bcards{right:100%;margin-right:5px}
+.seat.st-top .bcards{left:100%;margin-left:6px}
+.bcards .cw+.cw{margin-left:calc(var(--w)*-.5)}
+.bcards.show .cw+.cw{margin-left:calc(var(--w)*-.25)}
+.handlbl{font-size:11px;font-weight:900;color:#fde68a;background:rgba(0,0,0,.82);border:1px solid #b8891d;border-radius:99px;padding:1px 11px;margin-bottom:3px;white-space:nowrap}
+.mebar{display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.84);border:1.5px solid #b8891d;border-radius:99px;padding:3px 12px 3px 4px;box-shadow:0 5px 14px #000a;--av:clamp(34px,8vmin,46px)}
+.mebar .nm{margin:0}
+
+/* Flying Chips */
+.fchip{position:absolute;width:20px;height:20px;border-radius:50%;z-index:30;pointer-events:none;border:2.5px dashed #fff;box-shadow:0 3px 6px #000b;transition:left .55s cubic-bezier(.3,.8,.4,1),top .55s cubic-bezier(.3,.8,.4,1);animation:spinchip .55s linear}
+@keyframes spinchip{from{transform:rotateX(0) scale(1.15)}to{transform:rotateX(720deg) scale(1)}}
+.fchip.g{background:radial-gradient(var(--ca1) 30%,var(--ca2))}.fchip.r{background:radial-gradient(var(--cb1) 30%,var(--cb2))}.fchip.bl{background:radial-gradient(var(--cc1) 30%,var(--cc2))}
+
+/* Controls (No Chat Button) */
+#ctrl{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:6px 8px;background:linear-gradient(#0b1828,#050c16);border-top:1px solid #6b4a12;z-index:20}
+.btn{border:0;border-radius:12px;font-weight:900;color:#fff;font-size:12px;padding:8px 3px;min-height:42px;cursor:pointer;letter-spacing:.3px;box-shadow:0 4px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.5)}
+.btn:disabled{opacity:.33;filter:grayscale(.6);cursor:default}
+.btn .a{font-size:11.5px;color:#fef08a}
+#bPack{background:linear-gradient(#ef4444,#991b1b);grid-column:span 1}
+#bSee{background:linear-gradient(#3b82f6,#1d4ed8);grid-column:span 1}
+#bSS{background:linear-gradient(#a855f7,#6b21a8);grid-column:span 1}
+#bChaal{background:linear-gradient(#22c55e,#15803d);grid-column:span 2}
+#bRaise{background:linear-gradient(#fb923c,#c2410c);grid-column:span 1}
+@media (min-width:640px){#ctrl{display:flex;justify-content:center;gap:10px}.btn{min-width:105px}}
+
+/* Modals & Decent Colourful Landscape Gallery (Lobby) */
+.modal{position:fixed;inset:0;background:rgba(2,6,14,.9);display:flex;align-items:center;justify-content:center;z-index:70;padding:10px;backdrop-filter:blur(6px)}
+.sheet{background:linear-gradient(145deg,#112640,#091424);border:2px solid #d97706;border-radius:18px;max-width:520px;width:100%;max-height:94vh;overflow:auto;padding:16px;text-align:center;box-shadow:0 20px 60px #000}
+.sheet.gallery-sheet{max-width:960px;background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 45%,#064e3b 100%);border:2px solid #f5c542;padding:14px 18px}
+.sheet h2{margin:4px 0 8px;font-size:20px;color:#fcd34d}
+.sheet p{font-size:13px;color:#cbd5e1;margin:6px 0}
+
+.gal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(245,197,66,.3);padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap}
+.gal-brand{display:flex;align-items:center;gap:10px;text-align:left}
+.logo{width:46px;height:46px;flex:none}
+.brand{font-size:22px;font-weight:950;background:linear-gradient(#fff3b0,#f5c542 60%,#ea580c);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.gal-bal{background:rgba(0,0,0,.5);border:1.5px solid #f5c542;border-radius:99px;padding:6px 14px;font-weight:900;font-size:15px;color:#fde68a;display:flex;align-items:center;gap:6px}
+
+.gal-layout{display:grid;grid-template-columns:1.1fr 1.6fr;gap:14px;align-items:start}
+@media (max-width:720px){.gal-layout{grid-template-columns:1fr}}
+
+/* Left Column: Big Gift Box + Daily + 2-Hourly Bonuses */
+.bonus-panel{display:flex;flex-direction:column;gap:10px}
+.big-gift-box{background:linear-gradient(135deg,#b45309,#ea580c,#db2777);border:2.5px solid #fde047;border-radius:16px;padding:14px 12px;cursor:pointer;color:#fff;text-align:center;box-shadow:0 8px 24px rgba(234,88,12,.45);transition:transform .15s}
+.big-gift-box.ready{animation:bigGiftPulse 1.2s infinite alternate}
+.big-gift-box.cool{background:linear-gradient(135deg,#1e293b,#0f172a);border-color:#475569;box-shadow:none;animation:none}
+.big-gift-box:active{transform:scale(.97)}
+.big-gift-box .gicon{font-size:38px;line-height:1;margin-bottom:4px}
+.big-gift-box .gtitle{font-size:16px;font-weight:950;color:#fef08a}
+.big-gift-box .gsub{font-size:12px;font-weight:700;color:#fff;margin-top:3px}
+
+.bonus-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bcard{border:1.5px solid #38bdf8;border-radius:14px;padding:10px 8px;background:linear-gradient(135deg,#0c4a6e,#1e3a8a);color:#fff;cursor:pointer;font-family:inherit;transition:transform .15s}
+.bcard.ready{border-color:#4ade80;background:linear-gradient(135deg,#15803d,#047857);box-shadow:0 0 12px rgba(74,222,128,.4)}
+.bcard.cool{border-color:#475569;background:linear-gradient(#1e293b,#0f172a);opacity:.8}
+.bcard b{display:block;font-size:13px;color:#fde68a}
+.bcard small{display:block;font-size:11px;color:#e2e8f0;margin-top:3px;font-weight:700}
+
+/* Right Column: 6 Colourful Tables */
+.tables{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tbtn{padding:12px 8px;border-radius:14px;border:2px solid var(--tc,#b8891d);background:linear-gradient(135deg,#1e3a5f,#0f2036);color:#fff;cursor:pointer;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.45);transition:transform .15s}
+.tbtn:active{transform:scale(.97)}
+.tbtn[data-t="1"]{--tc:#22c55e;background:linear-gradient(135deg,#065f46,#064e3b)}
+.tbtn[data-t="2"]{--tc:#14b8a6;background:linear-gradient(135deg,#115e59,#0f172a)}
+.tbtn[data-t="3"]{--tc:#3b82f6;background:linear-gradient(135deg,#1d4ed8,#172554)}
+.tbtn[data-t="4"]{--tc:#ef4444;background:linear-gradient(135deg,#991b1b,#450a0a)}
+.tbtn[data-t="5"]{--tc:#a855f7;background:linear-gradient(135deg,#6b21a8,#2e1065)}
+.tbtn[data-t="6"]{--tc:#fbbf24;background:linear-gradient(135deg,#92400e,#451a03)}
+.tbtn b{display:block;font-size:13px;color:#fef08a;font-weight:900}
+.tbtn small{color:#e2e8f0;font-size:11px;font-weight:700;margin-top:2px}
+.tbtn.locked{border-color:#475569;background:linear-gradient(#1e293b,#0f172a);opacity:.65}
+.tbtn.locked b{color:#94a3b8}.tbtn.locked small{color:#f87171}
+
+.gal-foot{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.gbtn{border:0;border-radius:12px;background:linear-gradient(#fde047,#d97706);color:#111;font-weight:900;padding:10px 18px;font-size:13.5px;cursor:pointer;margin:2px}
+.gbtn.sec{background:linear-gradient(#334155,#1e293b);color:#fff}
+.gbtn.danger{background:linear-gradient(#ef4444,#991b1b);color:#fff}
+.gbtn.green{background:linear-gradient(#22c55e,#15803d);color:#fff}
+
+.disclaimer-box{text-align:left;background:rgba(0,0,0,.45);border:1px solid #78350f;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:11px;line-height:1.4;color:#cbd5e1}
+.disclaimer-box b{color:#fde68a}
+
+.rules{text-align:left;font-size:13px;line-height:1.5;color:#e2e8f0}
+.rules h3{color:#fcd34d;margin:12px 0 4px;font-size:14px}
+.hr{display:flex;align-items:center;gap:8px;margin:5px 0}
+.hr .mini{display:flex;--w:42px}
+.hr .mini .cw{margin-right:-8px}
+#toast{position:fixed;left:50%;top:58px;transform:translateX(-50%);background:#fef08a;color:#111;font-weight:900;font-size:12.5px;padding:7px 16px;border-radius:99px;z-index:95;box-shadow:0 4px 16px #000}
+
+/* 2-Sec Low Chips Watch Ad Popup & Round-End Credit Popup */
+#lowChipsPop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:92;background:linear-gradient(135deg,#15803d,#064e3b);border:2.5px solid #fde047;border-radius:18px;padding:18px 24px;text-align:center;box-shadow:0 12px 40px #000;min-width:260px}
+#lowChipsPop h3{margin:0 0 6px;color:#fef08a;font-size:18px}
+#lowChipsPop p{margin:0;color:#fff;font-size:13px;font-weight:700}
+
+@media (max-height:480px){.hdr{height:40px}.ib{width:30px;height:30px}.btn{min-height:34px;padding:4px}#ctrl{padding:4px 8px}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px;color:#fff">Yeh game chalane ke liye JavaScript ON karein.</p></noscript>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="sp" viewBox="0 0 100 100"><path d="M50 8C20 34 8 48 8 66c0 14 11 24 24 24 9 0 15-5 18-11 3 6 9 11 18 11 13 0 24-10 24-24C92 48 80 34 50 8Z"/><path d="M50 68Q48 88 36 98h28Q52 88 50 68Z"/></symbol>
+<symbol id="hr" viewBox="0 0 100 100"><path d="M50 90C20 66 8 52 8 34 8 20 19 10 32 10c9 0 15 5 18 11 3-6 9-11 18-11 13 0 24 10 24 24 0 18-12 32-42 56Z"/></symbol>
+<symbol id="dm" viewBox="0 0 100 100"><path d="M50 4 86 50 50 96 14 50Z"/></symbol>
+<symbol id="cl" viewBox="0 0 100 100"><circle cx="50" cy="30" r="22"/><circle cx="27" cy="62" r="22"/><circle cx="73" cy="62" r="22"/><path d="M50 50Q47 80 36 97h28Q53 80 50 50Z"/></symbol>
+<pattern id="bkp" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" style="fill:var(--bk1,#0f2a6b)"/><path d="M0 4 4 0 8 4 4 8Z" style="fill:none;stroke:var(--bk2,#c9a227)" stroke-width=".5"/><circle cx="4" cy="4" r=".9" style="fill:var(--bk2,#c9a227)"/></pattern>
+</defs></svg>
+
+<div id="app">
+  <div class="hdr">
+    <button class="ib" id="hLobby" title="Gallery / Lobby">☰</button>
+    <button class="ib" id="hRules" title="Rules">?</button>
+    <div class="tinfo" id="tinfo">Club Lounge</div>
+    <button class="pill adpill ready" id="hFreeAd" title="Watch Ad & Get 5x Ante Chips">🎁 Watch Ad (0/10)</button>
+    <div class="pill" title="Aapke Chips"><span class="coin"></span><span id="hChips">0</span></div>
+    <button class="ib" id="hSound" title="Sound">🔊</button>
+    <button class="ib" id="hLeave" title="Gallery me jao">✕</button>
+  </div>
+  <div id="tableWrap">
+    <div id="scene"><div id="tbl"><div id="rim"></div><div id="felt"><i id="sweep"></i></div></div></div>
+    <div id="spot"></div>
+    <div id="over">
+      <div id="potBox"><div class="stack"><i></i><i></i><i></i><i></i></div><div class="potnum"><div class="potlbl">POT</div><div id="pot">0</div><div class="stk">Chaal <b id="stake">0</b></div></div></div>
+      <div id="banner">Swagat hai!</div>
+      <div id="cdn"></div>
+    </div>
+    <div id="flash"></div>
+    <div id="upg"></div>
+
+    <!-- 9 Gifts Picker (from gift.jpg) -->
+    <div id="giftPicker" hidden>
+      <h4>🎁 Gift Chuno (Phir Player par Tap Karo)</h4>
+      <div class="gift-grid" id="giftGrid"></div>
+      <div id="giftHint">Koi bhi gift select karein</div>
+    </div>
+  </div>
+  <div id="ctrl">
+    <button class="btn" id="bPack" disabled>Pack</button>
+    <button class="btn" id="bSee" disabled>Dekho</button>
+    <button class="btn" id="bSS" disabled>Side Show</button>
+    <button class="btn" id="bChaal" disabled><span>Chaal</span><span class="a">0</span></button>
+    <button class="btn" id="bRaise" disabled><span>Double</span><span class="a">0</span></button>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<div id="lowChipsPop" hidden>
+  <h3>🎬 Chips Kam Hain!</h3>
+  <p>Watch Ad — Table Ante ka 5x Free Chips paayein!</p>
+</div>
+
+<!-- Landscape Colourful Gallery (Lobby) -->
+<div class="modal" id="lobby">
+  <div class="sheet gallery-sheet">
+    <div class="gal-top">
+      <div class="gal-brand">
+        <svg class="logo" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".6" stop-color="#f5c542"/><stop offset="1" stop-color="#b5820e"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="#0b1d3a" stroke="url(#lg)" stroke-width="4"/><path d="M26 34 31 18l10 10 9-14 9 14 10-10 5 16Z" fill="url(#lg)"/><use href="#sp" xlink:href="#sp" x="30" y="40" width="40" height="40" fill="url(#lg)"/></svg>
+        <div>
+          <div class="brand">JHANDU CARD GAME</div>
+          <div style="font-size:11px;color:#cbd5e1;font-weight:700" id="lobbySub">Apna Table chuno aur khel shuru karo!</div>
+        </div>
+      </div>
+      <div class="gal-bal"><span class="coin"></span><span id="galChips">0</span></div>
+    </div>
+
+    <div class="gal-layout">
+      <!-- Left: Big Gift Box + Daily & 2-Hourly Bonuses -->
+      <div class="bonus-panel">
+        <button class="big-gift-box ready" id="lGiftBox">
+          <div class="gicon">🎁</div>
+          <div class="gtitle">GALLERY GIFT BOX (+2 Lakh)</div>
+          <div class="gsub" id="lGiftSub">Har 10 Min me 2 Lakh · 0/6 Today</div>
+        </button>
+
+        <div class="bonus-row">
+          <button class="bcard ready" id="lDailyBtn">
+            <b>📅 Daily Bonus</b>
+            <small id="lDailySub">+5 Lakh Ready!</small>
+          </button>
+          <button class="bcard ready" id="l2HrBtn">
+            <b>⏰ 2-Hourly Bonus</b>
+            <small id="l2HrSub">+2 Lakh Ready!</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: 6 Tables -->
+      <div class="tables" id="tables"></div>
+    </div>
+
+    <div class="gal-foot">
+      <button class="gbtn sec" id="lRules">📖 Rules</button>
+      <button class="gbtn green" id="lClose" hidden>Table par Wapas</button>
+      <button class="gbtn danger" id="lExit">⏻ Game Band Karo</button>
+    </div>
+
+    <div class="disclaimer-box">
+      <b>Notice (18+ Only):</b> Yeh game sirf entertainment ke liye hai. Isme koi real money gambling nahi hai. Saare chips 100% virtual aur free hain—inhe cash me convert nahi kiya ja sakta.
+    </div>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div class="modal" id="rulesM" hidden>
+  <div class="sheet">
+    <h2>Jhandu Card Game — Rules</h2>
+    <div class="rules" id="rulesBody"></div>
+    <button class="gbtn" id="rClose">Samajh Gaya</button>
+  </div>
+</div>
+
+<!-- Side Show Modal -->
+<div class="modal" id="ssM" hidden>
+  <div class="sheet">
+    <h2>Side Show Request</h2>
+    <p id="ssTxt"></p>
+    <button class="gbtn green" id="ssYes">Manzoor</button>
+    <button class="gbtn sec" id="ssNo">Mana Karo</button>
+  </div>
+</div>
+
+<!-- Out of Chips Modal (No Store, Only Watch Ad & Gallery Bonus) -->
+<div class="modal" id="brokeM" hidden>
+  <div class="sheet">
+    <h2>⚡ Chips Kam Hain!</h2>
+    <p>Is table ka ante bharne ke liye chips kam pad rahe hain.</p>
+    <div style="background:rgba(0,0,0,.45);border:2px solid #22c55e;border-radius:14px;padding:14px;margin:12px 0;">
+      <div style="font-size:12px;font-weight:900;color:#86efac;">WATCH AD & GET 5x ANTE</div>
+      <div style="font-size:22px;font-weight:900;color:#fde047;margin:4px 0;" id="brokeAdAmt">+50,000 Chips</div>
+      <button class="gbtn green" id="brokeWatchAd" style="width:100%;max-width:280px;">🎬 Watch Ad (Free)</button>
+      <div id="brokeAdNote" style="font-size:11px;color:#cbd5e1;margin-top:6px;"></div>
+    </div>
+    <div>
+      <button class="gbtn" id="brokeGallery">🎁 Gallery Bonus Lo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Round-End Ad Reward Credit Popup -->
+<div class="modal" id="adCreditM" hidden style="z-index:93;">
+  <div class="sheet" style="max-width:380px;border-color:#4ade80;">
+    <h2>🎉 Free Ad Chips Credited!</h2>
+    <p id="adCreditTxt" style="font-size:16px;font-weight:900;color:#fde047;"></p>
+    <p style="font-size:12px;color:#cbd5e1;">Aapka round khatam hone ke baad poora reward aapke account me add kar diya gaya hai.</p>
+    <button class="gbtn green" id="adCreditOk">Shukriya!</button>
+  </div>
+</div>
+
+<!-- Fallback Browser 15-Sec Rewarded Video Modal (Used only if Unity Android Bridge not present) -->
+<div class="modal" id="adModal" hidden style="z-index:90;background:rgba(0,0,0,.96);">
+  <div class="sheet" style="max-width:420px;border-color:#38bdf8;padding:24px 16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:16px;">
+      <span style="font-size:12px;font-weight:900;color:#38bdf8;letter-spacing:1px;">REWARDED AD</span>
+      <span id="adTimerTxt" style="font-size:13px;font-weight:900;color:#fde68a;background:#0f172a;padding:4px 10px;border-radius:99px;border:1px solid #475569;">Reward in 15s</span>
+      <button id="adCloseBtn" hidden class="gbtn green" style="padding:6px 14px;font-size:12px;margin:0;">✕ Claim Reward</button>
+    </div>
+    <div style="background:radial-gradient(circle,#1e293b,#0f172a);border-radius:14px;padding:30px 15px;border:1px dashed #334155;margin:10px 0;">
+      <div style="font-size:48px;">🎬</div>
+      <div style="font-size:16px;font-weight:900;color:#fff;margin-top:10px;">Jhandu Card Game</div>
+      <p style="font-size:12px;color:#94a3b8;margin:6px 0 0;">Free 5x Ante chips ke liye poora video dekhein...</p>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:10px;">Ad poora hone se pehle band na karein, warna chips nahi milenge.</div>
+  </div>
+</div>
+
+<script>
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const fmtN=n=>Math.round(n).toLocaleString('en-IN');
+const fmt=n=>fmtN(n);
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+
+/* ---------- 50 Human Players Roster (Mapped to image.jpg: 10 cols x 5 rows) ---------- */
+const PLAYERS_50=[
+  {n:'Yuki Tanaka',c:'Japan',d:'Shibuya'},{n:'Arif Khan',c:'India',d:'Etawah, Bharthana'},
+  {n:'Amara Osei',c:'Ghana',d:'Accra, Osu'},{n:'James Carter',c:'Scotland',d:'Edinburgh, Leith'},
+  {n:'Maria Lopez',c:'Mexico',d:'Guadalajara, Zapopan'},{n:'Daniel Smith',c:'America',d:'Texas, Austin'},
+  {n:'Sophie Martin',c:'France',d:'Paris, Montmartre'},{n:'Hans Weber',c:'Germany',d:'Munich, Schwabing'},
+  {n:'Fatima Diallo',c:'Senegal',d:'Dakar, Plateau'},{n:'Margaret Ellis',c:'England',d:'London, Camden'},
+  {n:'Vikram Singh',c:'India',d:'Punjab, Amritsar'},{n:'Ingrid Larsen',c:'Norway',d:'Oslo, Frogner'},
+  {n:'Kwame Mensah',c:'Ghana',d:'Kumasi, Adum'},{n:'Kenji Sato',c:'Japan',d:'Osaka, Namba'},
+  {n:'Elena Petrova',c:'Russia',d:'Moscow, Tverskoy'},{n:'Carlos Ruiz',c:'Spain',d:'Madrid, Malasana'},
+  {n:'Aisha Rahman',c:'Bangladesh',d:'Dhaka, Gulshan'},{n:'Priya Nair',c:'India',d:'Kerala, Kochi'},
+  {n:'Thabo Mokoena',c:'South Africa',d:'Johannesburg, Soweto'},{n:'Anna Kowalski',c:'Poland',d:'Warsaw, Mokotow'},
+  {n:'Ravi Patel',c:'India',d:'Gujarat, Surat'},{n:'Grace Adebayo',c:'Nigeria',d:'Lagos, Ikeja'},
+  {n:'Fatima Al-Sayed',c:'Egypt',d:'Cairo, Giza'},{n:'Tom Becker',c:'Germany',d:'Berlin, Kreuzberg'},
+  {n:'Juan Garcia',c:'Mexico',d:'Mexico City, Coyoacan'},{n:'Mei Chen',c:'China',d:'Shanghai, Pudong'},
+  {n:'David Okafor',c:'Nigeria',d:'Abuja, Wuse'},{n:'Sofia Rossi',c:'Italy',d:'Rome, Trastevere'},
+  {n:'Hana Kim',c:'Korea',d:'Seoul, Gangnam'},{n:'Omar Haddad',c:'Lebanon',d:'Beirut, Achrafieh'},
+  {n:'Zara Ahmed',c:'Pakistan',d:'Lahore, Gulberg'},{n:'Emma Wilson',c:'Australia',d:'Sydney, Bondi'},
+  {n:"Liam O'Connor",c:'Ireland',d:'Dublin, Temple Bar'},{n:'Lucia Fernandez',c:'Brazil',d:'Rio, Copacabana'},
+  {n:'Nia Johnson',c:'America',d:'New York, Brooklyn'},{n:'Yusuf Demir',c:'Turkey',d:'Istanbul, Kadikoy'},
+  {n:'Ananya Iyer',c:'India',d:'Tamil Nadu, Chennai'},{n:'Marco Silva',c:'Brazil',d:'Sao Paulo, Jardins'},
+  {n:'Sara Lindqvist',c:'Sweden',d:'Stockholm, Sodermalm'},{n:'Ahmed Hassan',c:'Egypt',d:'Alexandria, Smouha'},
+  {n:'Chiamaka Obi',c:'Nigeria',d:'Enugu, Nsukka'},{n:'Chloe Dubois',c:'Canada',d:'Toronto, Yorkville'},
+  {n:'Rajesh Kumar',c:'India',d:'Bihar, Patna'},{n:'Emily Brown',c:'America',d:'California, Los Angeles'},
+  {n:'Miguel Torres',c:'Philippines',d:'Manila, Makati'},{n:'Layla Hassan',c:'Morocco',d:'Casablanca, Maarif'},
+  {n:'Oliver Schmidt',c:'Austria',d:'Vienna, Innere Stadt'},{n:'Ayesha Khan',c:'Pakistan',d:'Karachi, Clifton'},
+  {n:'Pedro Santos',c:'Portugal',d:'Lisbon, Alfama'},{n:'Mei Lin',c:'Taiwan',d:'Taipei, Ximending'}
+];
+
+/* ---------- 9 Gifts from gift.jpg (5 cols x 2 rows; skipping index 8) ---------- */
+const GIFTS_9=[
+  {idx:0,name:'Heel',replies:['Arre wah! 😂','Stylish!','Oye sambhal ke!']},
+  {idx:1,name:'Ice Cream',replies:['Yummy! 🍦','Thanks yaar!','Thanda thanda cool!']},
+  {idx:2,name:'Cake',replies:['Party time! 🎂','Shukriya dost!','Maza aa gaya!']},
+  {idx:3,name:'Rose',replies:['Thank you! 🌹','Kitne sweet ho!','Dil jeet liya!']},
+  {idx:4,name:'Thumbs Up',replies:['Badhiya! 👍','Ek number!','Keep it up!']},
+  {idx:5,name:'Thumbs Down',replies:['Arre yaar! 😅','Agli baar dekhna!','Aisa mat bolo!']},
+  {idx:6,name:'Boxing Glove',replies:['Ouch! 🥊','Fight karni hai kya? 😂','Bada heavy punch!']},
+  {idx:7,name:'Golden Gun',replies:['Haath upar! 🔫','Dara diya yaar! 😂','Royal style!']},
+  {idx:9,name:'Bomb',replies:['Dhamaka! 💥','Bhaago! 😂','Table uda diya!']}
+];
+
+/* ---------- State & LocalStorage ---------- */
+const KEY='jhanduCardGame.v1', SALT='jcg.v1.salt';
+const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const msToMidnight=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n};
+
+const save={
+  chips:1000000, boot:10000, mute:false,
+  lastDailyDate:'',
+  twoHrNext:0,
+  galGiftDate:'', galGiftCount:0, galGiftNext:0,
+  adDate:'', adCount:0, adNext:0,
+  pendingAdReward:0,
+  wins:0, hands:0
+};
+
+const sg=o=>{
+  let h=2166136261;
+  const t=[o.chips,o.boot,o.lastDailyDate,o.twoHrNext,o.galGiftCount,o.adCount,SALT].join('|');
+  for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}
+  return(h>>>0).toString(36);
+};
+try{
+  const r=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(r&&r.sig===sg(r))Object.assign(save,r);
+  else if(r)save.mute=!!r.mute;
+}catch(e){}
+const persist=()=>{try{save.sig=sg(save);localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+
+function resetDailyCountersIfNeeded(){
+  const td=localDate();
+  if(save.galGiftDate!==td){save.galGiftDate=td;save.galGiftCount=0;save.galGiftNext=0}
+  if(save.adDate!==td){save.adDate=td;save.adCount=0;save.adNext=0}
+}
+resetDailyCountersIfNeeded();
+
+/* ---------- Audio Engine ---------- */
+const SFX={ctx:null,
+  init(){try{if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(C)this.ctx=new C()}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()}catch(e){}},
+  tone(f,t,d,type,v){if(!this.ctx||save.mute)return;try{const n=this.ctx.currentTime+t,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v||.12,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(this.ctx.destination);o.start(n);o.stop(n+d+.02)}catch(e){}},
+  deal(){this.tone(420,0,.07,'triangle',.18);this.tone(160,.02,.08,'triangle',.12)},
+  chip(){[2600,3300,4100].forEach((f,i)=>this.tone(f+rnd(-80,80),i*.012,.09,'sine',.09))},
+  see(){this.tone(300,0,.1,'triangle',.15);this.tone(520,.06,.12,'triangle',.12)},
+  pack(){this.tone(220,0,.18,'sawtooth',.06);this.tone(150,.1,.2,'sawtooth',.05)},
+  gift(){this.tone(520,0,.12,'sine',.16);this.tone(780,.08,.16,'triangle',.14)},
+  win(){if(!this.ctx||save.mute)return;[523,659,784,1047].forEach((f,i)=>this.tone(f,.1+i*.11,.35,'triangle',.25))}
+};
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* ---------- Card Deck Engine ---------- */
+const SU={S:{c:'#101827',id:'sp'},H:{c:'#d4162a',id:'hr'},D:{c:'#d4162a',id:'dm'},C:{c:'#101827',id:'cl'}};
+const rl=v=>({11:'J',12:'Q',13:'K',14:'A'}[v]||String(v));
+const X={L:23,C:35,R:47};
+const LAY={2:[['C',22],['C',76]],3:[['C',22],['C',49],['C',76]],4:[['L',22],['R',22],['L',76],['R',76]],
+5:[['L',22],['R',22],['C',49],['L',76],['R',76]],6:[['L',22],['R',22],['L',49],['R',49],['L',76],['R',76]],
+7:[['L',22],['R',22],['C',35.5],['L',49],['R',49],['L',76],['R',76]],
+8:[['L',22],['R',22],['C',35.5],['L',49],['R',49],['C',62.5],['L',76],['R',76]],
+9:[['L',22],['R',22],['L',40],['R',40],['C',49],['L',58],['R',58],['L',76],['R',76]],
+10:[['L',22],['R',22],['C',31],['L',40],['R',40],['L',58],['R',58],['C',67],['L',76],['R',76]]};
+function pip(x,y,id,col){const u=`<use href="#${id}" xlink:href="#${id}" x="${x-7.5}" y="${y-7.5}" width="15" height="15" fill="${col}"/>`;return y>49?`<g transform="rotate(180 ${x} ${y})">${u}</g>`:u}
+function faceSVG(c){
+ const col=SU[c.s].c,id=SU[c.s].id,r=rl(c.v);let mid='';
+ if(c.v===14)mid=`<use href="#${id}" xlink:href="#${id}" x="17" y="31" width="36" height="36" fill="${col}"/>`;
+ else if(c.v>=11){
+  const crown=r==='K'?`<path d="M24 29 26 18l5 6 4-8 4 8 5-6 2 11Z" fill="#e0a82e" stroke="#8a5a00" stroke-width=".6"/>`
+   :r==='Q'?`<path d="M24 29 26 21l4 5 5-8 5 8 4-5 2 8Z" fill="#e0a82e" stroke="#8a5a00" stroke-width=".6"/><circle cx="35" cy="16" r="2" fill="#e0a82e"/>`
+   :`<path d="M25 28Q35 11 46 28Z" fill="#e0a82e" stroke="#8a5a00" stroke-width=".6"/>`;
+  const body=`${crown}<text x="35" y="46" font-size="17" font-weight="700" text-anchor="middle" fill="${col}" font-family="Georgia,serif">${r}</text><use href="#${id}" xlink:href="#${id}" x="17" y="34" width="9" height="9" fill="${col}"/><use href="#${id}" xlink:href="#${id}" x="44" y="34" width="9" height="9" fill="${col}"/>`;
+  mid=`<rect x="15" y="12" width="40" height="74" rx="3" fill="#fdf6e3" stroke="${col}" stroke-width=".8"/><line x1="15" y1="49" x2="55" y2="49" stroke="${col}" stroke-width=".5" opacity=".5"/>${body}<g transform="rotate(180 35 49)">${body}</g>`;
+ } else mid=LAY[c.v].map(([k,y])=>pip(X[k],y,id,col)).join('');
+ const fs=r.length>1?11:13;
+ const idx=`<text x="8.5" y="15" font-size="${fs}" font-weight="700" text-anchor="middle" fill="${col}" font-family="Arial,sans-serif">${r}</text><use href="#${id}" xlink:href="#${id}" x="4" y="18" width="9" height="9" fill="${col}"/>`;
+ return `<svg viewBox="0 0 70 98"><rect x=".5" y=".5" width="69" height="97" rx="6" fill="#fff" stroke="#9ca3af"/>${idx}<g transform="rotate(180 35 49)">${idx}</g>${mid}</svg>`;
+}
+const backSVG=`<svg viewBox="0 0 70 98"><rect x=".5" y=".5" width="69" height="97" rx="6" fill="#fff" stroke="#9ca3af"/><rect x="4" y="4" width="62" height="90" rx="3.5" fill="url(#bkp)" style="stroke:var(--bk2,#c9a227)" stroke-width="1.2"/><circle cx="35" cy="49" r="13" style="fill:var(--bk3,#0b1d4d);stroke:var(--bk2,#e0b73a)" stroke-width="1.5"/><use href="#sp" xlink:href="#sp" x="27" y="41" width="16" height="16" style="fill:var(--bk2,#e0b73a)"/></svg>`;
+function card3(c,up){return `<div class="card3${up?' up':''}"><div class="b">${backSVG}</div><div class="f">${faceSVG(c)}</div></div>`}
+
+function shuffleDeck(){const d=[];for(const s of 'SHDC')for(let v=2;v<=14;v++)d.push({s,v});
+ for(let i=d.length-1;i>0;i--){let j;try{const a=new Uint32Array(1);crypto.getRandomValues(a);j=a[0]%(i+1)}catch(e){j=ri(0,i)}[d[i],d[j]]=[d[j],d[i]]}return d}
+function isDull(d){let strong=0;for(let i=0;i<6;i++){const h=[d[d.length-1-3*i],d[d.length-2-3*i],d[d.length-3-3*i]];if(evalHand(h).rank>=2)strong++}return strong<2}
+function dealDeck(){let d=shuffleDeck();if(isDull(d)&&Math.random()<.3)d=shuffleDeck();return d}
+
+function evalHand(h){
+ const v=h.map(c=>c.v).sort((a,b)=>b-a);
+ const flush=h[0].s===h[1].s&&h[1].s===h[2].s;
+ let seq=false,sv=0;
+ if(v[0]-v[1]===1&&v[1]-v[2]===1){seq=true;sv=v[0]===14?20:v[0]}
+ else if(v[0]===14&&v[1]===3&&v[2]===2){seq=true;sv=19}
+ const mk=(rank,k,name)=>({rank,k,name,score:rank*1e8+k[0]*1e4+(k[1]||0)*100+(k[2]||0)});
+ if(v[0]===v[1]&&v[1]===v[2])return mk(6,[v[0]],`Trail (${rl(v[0])})`);
+ if(seq&&flush)return mk(5,[sv],'Pure Sequence');
+ if(seq)return mk(4,[sv],'Sequence');
+ if(flush)return mk(3,v,'Color');
+ if(v[0]===v[1]||v[1]===v[2]){const pv=v[1],kick=v[0]===v[1]?v[2]:v[0];return mk(2,[pv,kick],`Pair (${rl(pv)})`)}
+ return mk(1,v,`High Card (${rl(v[0])})`);
+}
+function strength(ev){switch(ev.rank){case 6:return .97;case 5:return .92;case 4:return .78+(ev.k[0]>=19?.05:0);
+ case 3:return .6+ev.k[0]/14*.1;case 2:return .35+ev.k[0]/14*.2;default:return ev.k[0]/14*.3}}
+
+/* ---------- 6-Player Sprite Helper ---------- */
+function photoStyle(idx){
+  const col=idx%10, row=Math.floor(idx/10);
+  const px=(col/9)*100, py=(row/4)*100;
+  return `background-position:${px}% ${py}%`;
+}
+function giftStyle(idx){
+  const col=idx%5, row=Math.floor(idx/5);
+  const px=(col/4)*100, py=row*100;
+  return `background-position:${px}% ${py}%`;
+}
+
+let usedIndices=[];
+function pickRandom5Bots(){
+  const pool=[];
+  for(let i=0;i<50;i++)if(!usedIndices.includes(i))pool.push(i);
+  if(pool.length<5){usedIndices=[];for(let i=0;i<50;i++)pool.push(i)}
+  for(let i=pool.length-1;i>0;i--){const j=ri(0,i);[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const chosen=pool.slice(0,5);
+  usedIndices.push(...chosen);
+  if(usedIndices.length>40)usedIndices=usedIndices.slice(-20);
+  return chosen;
+}
+
+/* ---------- 6-Tier Tables ---------- */
+const TABLE_TIERS=[
+  {boot:10000,   unlock:0,         name:'Table 1 · Club Lounge'},
+  {boot:25000,   unlock:1000000,   name:'Table 2 · Bronze Suite'},
+  {boot:100000,  unlock:5000000,   name:'Table 3 · Silver Room'},
+  {boot:500000,  unlock:20000000,  name:'Table 4 · Gold VIP'},
+  {boot:2500000, unlock:100000000, name:'Table 5 · Diamond Salon'},
+  {boot:10000000,unlock:500000000, name:'Table 6 · Emperor Club'}
+];
+const TIER_NAMES=TABLE_TIERS.map(t=>t.name);
+const tierOf=b=>b>=10000000?6:b>=2500000?5:b>=500000?4:b>=100000?3:b>=25000?2:1;
+
+/* ---------- Game State (6 Players: 0=Human, 1..5=Bots) ---------- */
+const S={boot:10000,stake:10000,pot:0,turn:-1,active:false,gen:0,dealer:5,busy:false,potLimit:0,maxStake:0,started:false,ssResolve:null};
+const P=[];let timeouts=[],tTimer=null,pendingBoot=null,selectedGift=null;
+
+function later(fn,ms){const g=S.gen;const id=setTimeout(()=>{timeouts=timeouts.filter(x=>x!==id);if(g===S.gen)fn()},ms);timeouts.push(id);return id}
+function clearAll(){timeouts.forEach(clearTimeout);timeouts=[];clearInterval(tTimer);tTimer=null}
+const alive=()=>P.filter(p=>!p.folded);
+const amt=(p,m)=>(p.seen?2:1)*S.stake*m;
+function prevActive(i){let j=(i+5)%6;while(P[j].folded)j=(j+5)%6;return j}
+
+let curTier=1;
+function setTinfo(){const n=TIER_NAMES[Math.max(0,curTier-1)];$('#tinfo').innerHTML=`${n.split(' · ')[1]||n} <small>Ante ${fmt(S.boot)}</small>`}
+function applyTheme(boot,anim){
+  const t=tierOf(boot),prev=curTier;
+  document.body.dataset.tier=String(t);curTier=t;setTinfo();
+  if(anim&&prev&&t>prev){
+    const u=$('#upg'),f=$('#flash');
+    u.textContent='✨ Table Unlock · '+TIER_NAMES[t-1];
+    [u,f].forEach(e=>{e.classList.remove('on');void e.offsetWidth;e.classList.add('on')});
+    SFX.win();buzz([40,30,40]);
+  }
+}
+
+/* ---------- 6 Seat Positions (1 Human + 5 Bots) ---------- */
+const SEATPOS=[
+  null,
+  {l:'10%',t:'64%',s:'sr'},
+  {l:'18%',t:'28%',s:'sr'},
+  {l:'50%',t:'14%',s:'st-top'},
+  {l:'82%',t:'28%',s:'sl'},
+  {l:'90%',t:'64%',s:'sl'}
+];
+
+function seatHTML(i){
+  const glow=`<div class="turn-glow" id="tglow-${i}"></div>`;
+  if(i===0){
+    return `<div class="seat me" id="seat-0">
+      <div class="tag" id="tag-0">AAP JEETE! 🏆</div>
+      <div class="bubble" id="bub-0"></div>
+      <div class="handlbl" id="handLbl" hidden></div>
+      <div class="mycards" id="cards-0"></div>
+      <div style="position:relative;display:flex;align-items:center;">
+        <button id="myGiftBtn" title="Gift Bhejo">🎁<span>GIFT</span></button>
+        <div class="mebar">
+          <div class="avwrap" id="av-0">${glow}<div class="av" id="avimg-0"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#b45309,#f59e0b);font-size:22px;">👑</div></div><div class="dealer" id="dealer-0" hidden>D</div></div>
+          <div><div class="nm" id="nm-0">Aap</div><div class="ch" id="ch-0">0</div></div>
+          <div class="st" id="st-0">Ready</div>
+        </div>
+      </div>
+    </div>`;
+  }
+  const p=SEATPOS[i];
+  return `<div class="seat bot ${p.s}" id="seat-${i}" style="left:${p.l};top:${p.t}">
+    <div class="tag" id="tag-${i}">WINNER! 🏆</div>
+    <div class="bubble" id="bub-${i}"></div>
+    <div class="avwrap" id="av-${i}">${glow}<div class="av" id="avimg-${i}"></div><div class="dealer" id="dealer-${i}" hidden>D</div><div class="bcards" id="cards-${i}"></div></div>
+    <div class="nm" id="nm-${i}"></div>
+    <div class="ch" id="ch-${i}"></div>
+    <div class="st" id="st-${i}"></div>
+  </div>`;
+}
+
+function buildSeats(){
+  const o=$('#over');
+  for(let i=0;i<6;i++)o.insertAdjacentHTML('beforeend',seatHTML(i));
+  P[0]={id:0,name:'Aap',bot:false,chips:save.chips,hand:[],seen:false,folded:false,blindCount:0,ev:null};
+  populateBots();
+}
+
+function populateBots(){
+  const chosen=pickRandom5Bots();
+  for(let i=1;i<6;i++){
+    const idx=chosen[i-1], info=PLAYERS_50[idx];
+    P[i]={id:i,pIdx:idx,name:info.n,country:info.c,district:info.d,bot:true,chips:S.boot*ri(40,150),hand:[],seen:false,folded:false,blindCount:0,ev:null,noise:rnd(-.06,.06)};
+    $('#nm-'+i).innerHTML=`${info.n}<small>${info.d}, ${info.c}</small>`;
+    $('#avimg-'+i).innerHTML=`<div class="av-photo" style="${photoStyle(idx)}"></div>`;
+    $('#seat-'+i).onclick=(e)=>{e.stopPropagation();onBotTap(i)};
+  }
+}
+
+function botChurn(){
+  if(S.active)return;
+  let randomUsed=false;
+  for(let i=1;i<6;i++){
+    const p=P[i];if(!p||!p.bot)continue;
+    const broke=p.chips<S.boot*5;
+    let go=broke;
+    if(!go&&!randomUsed&&!$('#seat-'+i).classList.contains('won')&&Math.random()<.1){go=true;randomUsed=true}
+    if(go)leaveSeat(i,broke);
+  }
+}
+function leaveSeat(i,broke){
+  const p=P[i];
+  renderCards(i,'none');
+  setSt(i,'Left','pack');$('#seat-'+i).classList.add('fold');
+  bubble(i,broke?'Chips khatam 😅':['Chalta hoon 👋','Phir milenge 👋'][ri(0,1)]);
+  later(()=>{
+    const activeIds=P.filter(q=>q&&q.bot).map(q=>q.pIdx);
+    let idx;do{idx=ri(0,49)}while(activeIds.includes(idx));
+    const info=PLAYERS_50[idx];
+    P[i]={id:i,pIdx:idx,name:info.n,country:info.c,district:info.d,bot:true,chips:S.boot*ri(40,150),hand:[],seen:false,folded:false,blindCount:0,ev:null,noise:rnd(-.06,.06)};
+    $('#nm-'+i).innerHTML=`${info.n}<small>${info.d}, ${info.c}</small>`;
+    $('#avimg-'+i).innerHTML=`<div class="av-photo" style="${photoStyle(idx)}"></div>`;
+    $('#seat-'+i).classList.remove('fold','won');
+    setSt(i,'Joined','seen');bubble(i,'Namaste 🙏');
+    renderChips();
+  },1400);
+}
+
+/* ---------- UI Helpers ---------- */
+function banner(t){$('#banner').textContent=t}
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2400)}
+function setSt(i,t,c){const e=$('#st-'+i);e.textContent=t;e.className='st '+(c||'')}
+function bubble(i,t){const e=$('#bub-'+i);e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
+function renderChips(){
+  $('#hChips').textContent=fmt(P[0].chips);
+  $('#galChips').textContent=fmt(P[0].chips);
+  for(let i=0;i<6;i++)if(P[i])$('#ch-'+i).textContent=fmt(Math.max(0,P[i].chips));
+  $('#pot').textContent=fmt(S.pot);$('#stake').textContent=fmt(S.stake);
+}
+function renderCards(i,mode,deal){
+  const el=$('#cards-'+i),p=P[i];
+  if(mode==='none'||!p.hand.length){el.innerHTML='';el.classList.remove('show');return}
+  el.classList.toggle('show',mode==='face'&&i!==0);
+  el.innerHTML=p.hand.map((c,k)=>`<div class="cw${deal?' deal':''}" style="--rot:${(k-1)*(i===0?7:4)}deg;animation-delay:${deal?k*85+i*60:0}ms">${card3(c,mode==='face'&&!deal)}</div>`).join('');
+  if(mode==='face'&&deal)setTimeout(()=>el.querySelectorAll('.card3').forEach(x=>x.classList.add('up')),650);
+}
+function flipUp(i){const el=$('#cards-'+i);el.querySelectorAll('.card3').forEach((x,k)=>setTimeout(()=>x.classList.add('up'),k*85))}
+
+function fly(a,b,delay){
+  const w=$('#tableWrap'),r=w.getBoundingClientRect(),A=a.getBoundingClientRect(),B=b.getBoundingClientRect();
+  setTimeout(()=>{
+    const c=document.createElement('div');c.className='fchip '+['g','r','bl'][ri(0,2)];
+    c.style.left=(A.left+A.width/2-r.left-10)+'px';c.style.top=(A.top+A.height/2-r.top-10)+'px';w.appendChild(c);
+    setTimeout(()=>{c.style.left=(B.left+B.width/2-r.left-10)+'px';c.style.top=(B.top+B.height/2-r.top-10)+'px'},30);
+    setTimeout(()=>c.remove(),650);
+  },delay||0);
+}
+const flyTo=(i)=>fly($('#av-'+i),$('#potBox'));
+
+/* Full-Face Circular Turn Timer with Smooth Colour Change */
+function timerStart(i,total,cb){
+  clearInterval(tTimer);timerStop(true);
+  const wrap=$('#av-'+i);
+  wrap.classList.add('on');
+  wrap.style.setProperty('--turn-col','#22c55e');
+  const t0=performance.now();
+  tTimer=setInterval(()=>{
+    const f=(performance.now()-t0)/total;
+    const col=f<.5?'#22c55e':f<.8?'#facc15':'#ef4444';
+    wrap.style.setProperty('--turn-col',col);
+    if(f>=1){clearInterval(tTimer);tTimer=null;cb&&cb()}
+  },100);
+}
+function timerStop(keep){
+  if(!keep){clearInterval(tTimer);tTimer=null}
+  document.querySelectorAll('.avwrap.on').forEach(e=>e.classList.remove('on'));
+}
+
+function updateControls(){
+  const me=P[0],my=S.active&&S.turn===0&&!me.folded&&!S.busy,n=alive().length;
+  const c1=amt(me,1),c2=amt(me,2);
+  $('#bChaal').innerHTML=`<span>${me.seen?'Chaal':'Blind'}</span><span class="a">${fmt(c1)}</span>`;
+  $('#bRaise').innerHTML=`<span>Double</span><span class="a">${fmt(c2)}</span>`;
+  $('#bChaal').disabled=!(my&&me.chips>=c1);
+  $('#bRaise').disabled=!(my&&me.chips>=c2&&S.stake*2<=S.maxStake);
+  $('#bPack').disabled=!my;
+  $('#bSee').disabled=!(S.active&&!me.folded&&!me.seen);
+  const ss=$('#bSS');
+  if(n===2){ss.textContent='Show';ss.disabled=!(my&&me.chips>=c1)}
+  else{ss.textContent='Side Show';ss.disabled=!(my&&n>2&&me.seen&&P[prevActive(0)].seen&&me.chips>=c1)}
+  const hl=$('#handLbl');
+  if(S.active&&!me.folded){hl.hidden=false;hl.textContent=me.seen?me.ev.name:'Patte dekhne ke liye tap karo'}
+  else if(!S.active&&me.hand.length&&!me.folded){hl.hidden=false;hl.textContent=me.ev.name}
+  else hl.hidden=true;
+}
+
+/* ---------- Gift System (Tap Gift Box -> Pick Gift -> Tap Bot -> Slow Fly -> 2s Hold -> Fade) ---------- */
+function buildGiftGrid(){
+  const grid=$('#giftGrid');grid.innerHTML='';
+  GIFTS_9.forEach(g=>{
+    const btn=document.createElement('button');
+    btn.className='gitem';
+    btn.title=g.name;
+    btn.style=giftStyle(g.idx);
+    btn.onclick=(e)=>{
+      e.stopPropagation();
+      selectedGift=g;
+      $('#giftPicker').hidden=true;
+      document.querySelectorAll('.seat.bot').forEach(s=>s.classList.add('gift-target'));
+      toast(`${g.name} select hua! Ab kisi player par tap karo`);
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function onBotTap(botId){
+  if(!selectedGift)return;
+  const g=selectedGift;
+  selectedGift=null;
+  document.querySelectorAll('.seat.bot').forEach(s=>s.classList.remove('gift-target'));
+
+  const w=$('#tableWrap'),r=w.getBoundingClientRect();
+  const A=$('#av-0').getBoundingClientRect(), B=$('#av-'+botId).getBoundingClientRect();
+  const el=document.createElement('div');
+  el.className='fgift-sprite';
+  el.style.cssText+=giftStyle(g.idx);
+  el.style.left=(A.left+A.width/2-r.left-32)+'px';
+  el.style.top=(A.top+A.height/2-r.top-32)+'px';
+  w.appendChild(el);
+  SFX.gift();
+
+  // Slowly fly to target player
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      el.style.left=(B.left+B.width/2-r.left-32)+'px';
+      el.style.top=(B.top+B.height/2-r.top-32)+'px';
+      el.style.transform='scale(1.15)';
+    });
+  });
+
+  // Hold for 2 seconds after landing, then disappear
+  setTimeout(()=>{
+    // Bots sometimes reply, sometimes stay quiet (realistic play)
+    if(Math.random()<0.65){
+      const rep=g.replies[ri(0,g.replies.length-1)];
+      bubble(botId,rep);
+    }
+    setTimeout(()=>{
+      el.style.opacity='0';
+      setTimeout(()=>el.remove(),420);
+    },2000);
+  },1350);
+}
+
+/* ---------- Countdown & Round Flow ---------- */
+function cdShow(t){const e=$('#cdn');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function countdownStart(){
+  clearAll();S.gen++;S.active=false;S.busy=true;S.turn=-1;timerStop();
+  for(let i=0;i<6;i++){
+    P[i].hand=[];P[i].folded=false;P[i].seen=false;
+    renderCards(i,'none');
+    $('#seat-'+i).classList.remove('fold','won');
+    $('#dealer-'+i).hidden=true;
+    setSt(i,i===0?'Ready':'Waiting');
+  }
+  S.pot=0;S.stake=S.boot;
+  banner('Swagat hai · '+TIER_NAMES[Math.max(0,curTier-1)]);
+  renderChips();updateControls();
+  let n=3;
+  const tick=()=>{
+    if(anyModalOpen()){later(tick,400);return}
+    if(n<=0){startRound();return}
+    banner(`Game shuru hone me ${n}...`);cdShow(n);SFX.tone(520+(3-n)*110,0,.14,'triangle',.18);n--;
+    later(tick,1000);
+  };
+  later(tick,900);
+}
+
+function showLowChipsFlow(){
+  const pop=$('#lowChipsPop');
+  pop.hidden=false;
+  setTimeout(()=>{
+    pop.hidden=true;
+    updateBrokeModal();
+    $('#brokeM').hidden=false;
+  },2000);
+}
+
+function startRound(){
+  clearAll();S.gen++;S.busy=false;
+  if(pendingBoot){S.boot=pendingBoot;save.boot=pendingBoot;pendingBoot=null;populateBots()}
+  applyTheme(S.boot,true);
+
+  if(P[0].chips<S.boot){
+    showLowChipsFlow();
+    return;
+  }
+
+  for(let i=1;i<6;i++)if(P[i].chips<S.boot*5){P[i].chips=S.boot*ri(40,120);renderChips()}
+  S.potLimit=S.boot*100;S.maxStake=S.boot*16;S.stake=S.boot;S.pot=0;
+  S.dealer=(S.dealer+1)%6;const first=(S.dealer+1)%6;
+  const deck=dealDeck();
+
+  for(let i=0;i<6;i++){
+    const p=P[i];p.chips-=S.boot;S.pot+=S.boot;p.hand=[deck.pop(),deck.pop(),deck.pop()];p.ev=evalHand(p.hand);p.seen=false;p.folded=false;p.blindCount=0;
+    $('#seat-'+i).classList.remove('fold','won');setSt(i,'Ante');$('#dealer-'+i).hidden=(i!==S.dealer);flyTo(i);
+  }
+  save.chips=P[0].chips;persist();
+  SFX.chip();SFX.deal();
+  for(let i=0;i<6;i++)renderCards(i,'back',true);
+  S.active=true;S.turn=-1;banner('Patte baante ja rahe hain...');renderChips();updateControls();
+  later(()=>startTurn(first),1200);
+}
+
+function startTurn(i){
+  if(!S.active)return;S.turn=i;S.busy=false;const p=P[i];
+  if(!p.seen&&p.blindCount>=4)forceSee(i);
+  renderChips();
+  if(i===0){
+    banner('👉 Aapki Chaal');updateControls();
+    timerStart(0,18000,()=>{toast('Time khatam! Patte Pack ho gaye');humanPack()});buzz(30);
+  } else {
+    banner(`${p.name} soch rahe hain...`);updateControls();
+    // Realistic card-based thinking time
+    const st=strength(p.ev);
+    let think=rnd(1200,2000);
+    if(p.seen){
+      if(st>0.75) think=rnd(2000,3200);      // strong hand: careful thinking
+      else if(st>0.4) think=rnd(1600,2600);  // medium hand: deciding
+      else think=rnd(1000,1700);             // weak hand: quicker fold/bluff
+    }
+    timerStart(i,think+300);later(()=>botDecide(i),think);
+  }
+}
+
+function forceSee(i){const p=P[i];p.seen=true;if(i===0){renderCards(0,'face');flipUp(0);toast('4 Blind poore: Patte khul gaye')}setSt(i,'Seen','seen')}
+function pay(i,cost,label,cls){const p=P[i];cost=Math.min(cost,p.chips);p.chips-=cost;S.pot+=cost;if(i===0){save.chips=p.chips;persist()}flyTo(i);SFX.chip();setSt(i,label+' '+fmt(cost),cls);renderChips();return cost}
+function placeBet(i,m){const p=P[i],lbl=m===2?'Double':(p.seen?'Chaal':'Blind'),c=amt(p,m);
+ if(!p.seen)p.blindCount++;S.stake*=m;pay(i,c,lbl,p.seen?'seen':'');banner(`${p.name}: ${lbl} ${fmt(c)}`);updateControls();nextTurn()}
+
+function nextTurn(){
+  timerStop();const cur=S.turn;S.turn=-1;const al=alive();
+  if(al.length===1){endRound(al[0].id,{reveal:false});return}
+  if(S.pot>=S.potLimit){banner('Pot Limit Poori — Show!');let b=al[0];for(const p of al)if(p.ev.score>b.ev.score)b=p;S.busy=true;later(()=>endRound(b.id,{reveal:true}),900);return}
+  let n=cur;do{n=(n+1)%6}while(P[n].folded);S.busy=true;updateControls();later(()=>startTurn(n),450);
+}
+function fold(i){const p=P[i];p.folded=true;setSt(i,'Pack','pack');$('#seat-'+i).classList.add('fold');if(i>0)renderCards(i,'none');SFX.pack();updateControls();nextTurn()}
+function showdown(i){
+  const me=P[i],o=alive().find(p=>p.id!==i);if(!o)return;
+  timerStop();const c=amt(me,1);pay(i,c,'Show');bubble(i,'Show!');S.busy=true;updateControls();
+  const w=me.ev.score>o.ev.score?me.id:o.id;
+  banner('Show!');later(()=>endRound(w,{reveal:true}),900);
+}
+function requestSideShow(i){
+  const p=P[i],q=P[prevActive(i)];timerStop();S.busy=true;updateControls();
+  pay(i,amt(p,1),'Side Show');banner(`${p.name} ne ${q.name} se Side Show maanga`);bubble(i,'Side Show?');
+  const resolve=acc=>{
+    if(!acc){bubble(q.id,'Mana kiya ✋');toast(`${q.name} ne Side Show mana kiya`);later(()=>nextTurn(),900);return}
+    bubble(q.id,'Manzoor 🤝');const loser=p.ev.score>q.ev.score?q:p;const humanIn=(p.id===0||q.id===0);
+    if(humanIn){const o=p.id===0?q:p;renderCards(o.id,'face');later(()=>{renderCards(o.id,'back');fold(loser.id)},2400)}
+    else later(()=>fold(loser.id),1000);
+  };
+  if(q.id===0){$('#ssTxt').textContent=`${p.name} Side Show maang rahe hain. Manzoor karein?`;$('#ssM').hidden=false;S.ssResolve=resolve;
+    later(()=>{if(S.ssResolve){$('#ssM').hidden=true;const r=S.ssResolve;S.ssResolve=null;r(false)}},9000)}
+  else later(()=>{const s=strength(q.ev)+q.noise;resolve(Math.random()<(s>.6?.85:s>.35?.55:.3))},1300);
+}
+
+function botDecide(i){
+  if(!S.active||S.turn!==i)return;timerStop();const p=P[i],n=alive().length,s=strength(p.ev)+p.noise;
+  if(!p.seen){
+    const ch=.12+.22*p.blindCount+(S.stake>=S.boot*4?.25:0)+(S.pot>S.boot*30?.15:0);
+    if(Math.random()<ch){
+      p.seen=true;setSt(i,'Seen','seen');
+      if(Math.random()<0.25)bubble(i,'Dekh liya 👀');
+      const seeThink=rnd(1000,1800);
+      timerStart(i,seeThink+300);later(()=>botDecide(i),seeThink);
+      return;
+    }
+  }
+  const c1=amt(p,1),c2=amt(p,2),canR=p.chips>=c2&&S.stake*2<=S.maxStake;
+  if(p.chips<c1){bubble(i,'Pack');return fold(i)}
+  if(!p.seen){
+    if(n===2&&Math.random()<.18)return showdown(i);
+    if(c1>p.chips*.3&&Math.random()<.08){bubble(i,'Pack');return fold(i)}
+    if(canR&&Math.random()<.14){bubble(i,'Double! 🔥');return placeBet(i,2)}
+    return placeBet(i,1);
+  }
+  if(n===2){const ps=s>.62?.75:s>.4?.35:.12;if(Math.random()<ps)return showdown(i)}
+  if(n>2&&s>.5&&Math.random()<.15&&P[prevActive(i)].seen&&p.chips>=c1)return requestSideShow(i);
+  let fp=s<.5?(.5-s)*1.1+Math.min(.4,(S.stake/S.boot-1)*.05):0;if(c1>p.chips*.5)fp+=.2;
+  if(Math.random()<fp){bubble(i,['Pack','Chhodta hoon','Main bahar'][ri(0,2)]);return fold(i)}
+  if(s>.7&&canR&&Math.random()<.35){bubble(i,'Double! 🔥');return placeBet(i,2)}
+  placeBet(i,1);
+}
+
+/* ---------- End Round (FIXED: Always Open Winner's Cards!) ---------- */
+function endRound(w,o){
+  clearAll();S.gen++;S.active=false;S.turn=-1;S.busy=true;timerStop();const win=P[w],pot=S.pot;
+
+  // Always reveal all alive players on showdown, AND ALWAYS reveal the winner's cards even on fold-win
+  if(o.reveal){
+    alive().forEach(p=>{renderCards(p.id,'face');setSt(p.id,p.ev.name,p.id===w?'win':'seen')});
+  }
+  renderCards(w,'face');
+  if(w===0){P[0].seen=true;flipUp(0)}
+  if(o.reveal&&!P[0].seen&&!P[0].folded){P[0].seen=true;flipUp(0)}
+
+  for(let k=0;k<8;k++)fly($('#potBox'),$('#av-'+w),k*70);
+  win.chips+=pot;S.pot=0;
+  $('#seat-'+w).classList.add('won');setSt(w,`WINNER · ${win.ev.name}`,'win');
+  SFX.win();
+
+  if(w===0){buzz([80,50,80]);save.wins++;banner(`🏆 Aap Jeete ${fmt(pot)} (${win.ev.name})!`)}
+  else banner(`🏆 ${win.name} Jeete ${fmt(pot)} — ${win.ev.name}`);
+
+  // Credit queued Ad Reward after round finishes with clear popup
+  if(save.pendingAdReward>0){
+    const amtAdd=save.pendingAdReward;
+    save.pendingAdReward=0;
+    P[0].chips+=amtAdd;
+    $('#adCreditTxt').textContent=`+${fmt(amtAdd)} Chips Aapke Account Me Jud Gaye!`;
+    $('#adCreditM').hidden=false;
+  }
+
+  save.hands++;save.chips=P[0].chips;persist();renderChips();updateControls();
+
+  let sec=4;
+  const tick=()=>{
+    if(anyModalOpen()){later(tick,400);return}
+    if(sec<=0){startRound();return}
+    toast(`Agla round ${sec}s me...`);sec--;later(tick,1000);
+  };
+  later(tick,2200);later(botChurn,1400);
+}
+
+/* ---------- Human Actions ---------- */
+function humanSee(){const me=P[0];if(!S.active||me.folded||me.seen)return;me.seen=true;SFX.see();buzz(15);setSt(0,'Seen','seen');flipUp(0);updateControls();renderChips()}
+function humanChaal(m){const me=P[0];if(!S.active||S.turn!==0||S.busy)return;const c=amt(me,m);if(me.chips<c)return;if(m===2&&S.stake*2>S.maxStake)return;buzz(20);placeBet(0,m)}
+function humanPack(){if(!S.active||S.turn!==0||S.busy)return;timerStop();buzz(20);fold(0)}
+function humanSS(){const me=P[0];if(!S.active||S.turn!==0||S.busy)return;if(alive().length===2)showdown(0);else if(me.seen&&P[prevActive(0)].seen)requestSideShow(0)}
+
+function leaveTableDirect(){
+  const me=P[0];
+  if(S.active&&!me.folded){me.folded=true;setSt(0,'Pack','pack');$('#seat-0').classList.add('fold')}
+  clearAll();S.active=false;timerStop();
+  save.chips=P[0].chips;persist();
+  buildLobby(false);$('#lobby').hidden=false;
+}
+function exitApp(){
+  save.chips=P[0].chips;persist();
+  if(typeof window.RTP_EXIT==='function'){try{window.RTP_EXIT();return}catch(e){}}
+  try{if(history.length>1)history.back();else window.close()}catch(e){}
+  toast('Game save ho gaya hai. Ab aap app band kar sakte hain.');
+}
+
+/* ---------- Bonuses & Timers ---------- */
+const DAILY_AMT=500000;
+const TWO_HR_AMT=200000, TWO_HR_GAP=2*3600000;
+const GAL_GIFT_AMT=200000, GAL_GIFT_GAP=10*60000, GAL_GIFT_MAX=6;
+const AD_GAP=7*60000, AD_MAX=10;
+
+function hms(ms){
+  const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,p=v=>String(v).padStart(2,'0');
+  return h>0?`${h}:${p(m)}:${p(r)}`:`${p(m)}:${p(r)}`;
+}
+function creditDirect(amount){
+  P[0].chips+=amount;save.chips=P[0].chips;persist();renderChips();SFX.win();updateControls();
+  buildLobby(!S.started);
+}
+
+function claimDaily(){
+  if(save.lastDailyDate===localDate()){toast(`Daily Bonus le liya! Agla ${hms(msToMidnight())} me`);return}
+  save.lastDailyDate=localDate();
+  creditDirect(DAILY_AMT);
+  toast(`🎉 +${fmt(DAILY_AMT)} Daily Bonus mil gaya!`);
+  updateTimers();
+}
+function claim2Hr(){
+  const wait=save.twoHrNext-Date.now();
+  if(wait>0){toast(`2-Hourly Bonus ${hms(wait)} me milega`);return}
+  save.twoHrNext=Date.now()+TWO_HR_GAP;
+  creditDirect(TWO_HR_AMT);
+  toast(`⏰ +${fmt(TWO_HR_AMT)} 2-Hourly Bonus mil gaya!`);
+  updateTimers();
+}
+function claimGalleryGift(){
+  resetDailyCountersIfNeeded();
+  if(save.galGiftCount>=GAL_GIFT_MAX){toast(`Aaj ke 6/6 Gallery Gift poore ho gaye! Kal phir aana`);return}
+  const wait=save.galGiftNext-Date.now();
+  if(wait>0){toast(`Agla Gallery Gift ${hms(wait)} me`);return}
+  save.galGiftCount++;
+  save.galGiftNext=Date.now()+GAL_GIFT_GAP;
+  creditDirect(GAL_GIFT_AMT);
+  toast(`🎁 +${fmt(GAL_GIFT_AMT)} Gallery Gift mil gaya! (${save.galGiftCount}/${GAL_GIFT_MAX})`);
+  updateTimers();
+}
+
+/* ---------- Unity Rewarded Ad Bridge (5x Ante, 7-Min Cooldown, 10/Day) ---------- */
+let adPendingAmt=0, adInterval=null;
+
+function triggerRewardedAd(){
+  resetDailyCountersIfNeeded();
+  if(save.adCount>=AD_MAX){toast('Aaj ke 10/10 Ads poore ho gaye! Kal phir dekh sakte hain.');return}
+  const wait=save.adNext-Date.now();
+  if(wait>0){toast(`Agla Ad ${hms(wait)} baad dekh sakte hain`);return}
+
+  adPendingAmt=S.boot*5;
+
+  // 1. Android APK Unity Ads Bridge
+  if(window.Android&&typeof window.Android.showRewardedAd==='function'){
+    toast('Unity Ad load ho raha hai...');
+    window.Android.showRewardedAd();
+    return;
+  }
+
+  // 2. Fallback 15-Sec Browser Ad Modal (Only if not inside APK)
+  const m=$('#adModal'), timerTxt=$('#adTimerTxt'), closeBtn=$('#adCloseBtn');
+  m.hidden=false;closeBtn.hidden=true;timerTxt.hidden=false;
+  let left=15;
+  timerTxt.textContent=`Reward in ${left}s`;
+  clearInterval(adInterval);
+  adInterval=setInterval(()=>{
+    left--;
+    if(left>0)timerTxt.textContent=`Reward in ${left}s`;
+    else{
+      clearInterval(adInterval);
+      timerTxt.hidden=true;closeBtn.hidden=false;
+      toast('Ad poora hua! Claim Reward dabao.');
+    }
+  },1000);
+  closeBtn.onclick=()=>{m.hidden=true;window.onUnityRewardedComplete()};
+}
+
+// Global callbacks for Android Native Unity Ads Bridge
+window.onUnityRewardedComplete=function(){
+  resetDailyCountersIfNeeded();
+  const reward=adPendingAmt||(S.boot*5);
+  adPendingAmt=0;
+  save.adCount++;
+  save.adNext=Date.now()+AD_GAP;
+  persist();
+  $('#brokeM').hidden=true;
+
+  if(S.active){
+    save.pendingAdReward+=reward;
+    persist();
+    toast(`✅ Ad Poora! +${fmt(reward)} Chips is round ke baad credit honge.`);
+  } else {
+    creditDirect(reward);
+    $('#adCreditTxt').textContent=`+${fmt(reward)} Chips (5x Ante) Aapke Account Me Jud Gaye!`;
+    $('#adCreditM').hidden=false;
+    if(S.started&&P[0].chips>=S.boot)later(()=>startRound(),600);
+  }
+  updateTimers();
+};
+window.onUnityRewardedFailed=function(msg){
+  adPendingAmt=0;
+  toast(msg||'Ad poora nahi hua ya abhi available nahi hai. Thodi der baad try karein.');
+};
+
+function updateBrokeModal(){
+  resetDailyCountersIfNeeded();
+  const rew=S.boot*5;
+  $('#brokeAdAmt').textContent=`+${fmt(rew)} Chips`;
+  const wait=save.adNext-Date.now();
+  const btn=$('#brokeWatchAd'), note=$('#brokeAdNote');
+  if(save.adCount>=AD_MAX){
+    btn.disabled=true;btn.textContent='Aaj ke 10/10 Ads Poore';
+    note.textContent='Gallery me jaakar Daily / 2-Hourly / Gift Box Bonus lein.';
+  } else if(wait>0){
+    btn.disabled=true;btn.textContent=`⏱ Agla Ad ${hms(wait)} me`;
+    note.textContent=`Aaj ke Ads: ${save.adCount}/${AD_MAX}. Tab tak Gallery Bonus le sakte hain.`;
+  } else {
+    btn.disabled=false;btn.textContent=`🎬 Watch Ad (${save.adCount}/${AD_MAX})`;
+    note.textContent='Poora Ad dekhne par turant 5x Ante chips milenge.';
+  }
+}
+
+function updateTimers(){
+  resetDailyCountersIfNeeded();
+  const n=Date.now();
+
+  // 1. Gallery Gift Box (10 min, 6/day)
+  const lg=$('#lGiftBox'), lgs=$('#lGiftSub');
+  if(lg){
+    const wait=save.galGiftNext-n;
+    if(save.galGiftCount>=GAL_GIFT_MAX){
+      lg.className='big-gift-box cool';
+      lgs.textContent=`6/6 Poore Ho Gaye · Kal Phir Khulega (${hms(msToMidnight())})`;
+    } else if(wait>0){
+      lg.className='big-gift-box cool';
+      lgs.textContent=`⏱ Agla 2 Lakh Gift ${hms(wait)} me · (${save.galGiftCount}/${GAL_GIFT_MAX} Today)`;
+    } else {
+      lg.className='big-gift-box ready';
+      lgs.textContent=`Tap Karke 2 Lakh Chips Lo! · (${save.galGiftCount}/${GAL_GIFT_MAX} Today)`;
+    }
+  }
+
+  // 2. Daily Bonus (5 Lakh)
+  const ld=$('#lDailyBtn'), lds=$('#lDailySub');
+  if(ld){
+    const done=save.lastDailyDate===localDate();
+    ld.className='bcard '+(done?'cool':'ready');
+    lds.textContent=done?`✓ Le Liya · ${hms(msToMidnight())}`:'+5 Lakh Ready!';
+  }
+
+  // 3. 2-Hourly Bonus (2 Lakh)
+  const l2=$('#l2HrBtn'), l2s=$('#l2HrSub');
+  if(l2){
+    const wait=save.twoHrNext-n;
+    l2.className='bcard '+(wait>0?'cool':'ready');
+    l2s.textContent=wait>0?`⏱ ${hms(wait)}`:'+2 Lakh Ready!';
+  }
+
+  // 4. Table Header Free Ad Button (5x Ante, 7 min, 10/day)
+  const hf=$('#hFreeAd');
+  if(hf){
+    const wait=save.adNext-n;
+    if(save.adCount>=AD_MAX){
+      hf.className='pill adpill cool';
+      hf.textContent=`🎬 Ads 10/10 Done`;
+    } else if(wait>0){
+      hf.className='pill adpill cool';
+      hf.textContent=`⏱ ${hms(wait)} (${save.adCount}/10)`;
+    } else {
+      hf.className='pill adpill ready';
+      hf.textContent=`🎁 Watch Ad (${save.adCount}/10)`;
+    }
+  }
+
+  if(!$('#brokeM').hidden)updateBrokeModal();
+}
+
+/* ---------- Lobby & Rules ---------- */
+function buildLobby(first){
+  $('#lobbySub').textContent=first?'Apna Table chuno aur khel shuru karo!':'Table change agle round se lagu hoga';
+  $('#lClose').hidden=first;
+  $('#galChips').textContent=fmt(P[0].chips);
+  const box=$('#tables');box.innerHTML='';
+  TABLE_TIERS.forEach((t,idx)=>{
+    const unlocked=P[0].chips>=t.unlock;
+    const e=document.createElement('button');
+    e.className='tbtn'+(unlocked?'':' locked');
+    e.dataset.t=String(idx+1);
+    e.innerHTML=`<b>${t.name}</b><small>${unlocked?`Ante ${fmt(t.boot)} · Pot ${fmt(t.boot*100)}`:`🔒 ${fmt(t.unlock)} Chips chahiye`}</small>`;
+    e.onclick=()=>{
+      if(unlocked)pickTable(t.boot,first);
+      else toast(`${t.name} ke liye ${fmt(t.unlock)} chips chahiye! Free Bonus collect karo.`);
+    };
+    box.appendChild(e);
+  });
+}
+
+function pickTable(b,first){
+  SFX.init();$('#lobby').hidden=true;
+  if(first||!S.started){
+    S.boot=b;save.boot=b;persist();applyTheme(b,true);
+    populateBots();S.started=true;countdownStart();
+  } else if(!S.active){
+    if(b!==S.boot){S.boot=b;save.boot=b;persist();applyTheme(b,true);populateBots()}
+    countdownStart();
+  } else if(b!==S.boot){
+    pendingBoot=b;toast('Naya table agle round se shuru hoga (Naye players ke saath)');
+  }
+}
+
+function buildRules(){
+  const ex=(a)=>`<div class="mini">${a.map(c=>`<div class="cw">${card3(c,true)}</div>`).join('')}</div>`;
+  const row=(t,d,a)=>`<div class="hr">${ex(a)}<div><b>${t}</b><br><span style="font-size:11px;color:#94a3b8">${d}</span></div></div>`;
+  $('#rulesBody').innerHTML=`<h3>Hand Ranking</h3>
+  ${row('1. Trail (Three of a Kind)','Teeno patte same value ke (A-A-A sabse bada)',[{s:'S',v:14},{s:'H',v:14},{s:'D',v:14}])}
+  ${row('2. Pure Sequence','Same suit ke lagataar 3 patte',[{s:'H',v:12},{s:'H',v:13},{s:'H',v:14}])}
+  ${row('3. Sequence','Alag suit ke lagataar 3 patte',[{s:'S',v:7},{s:'H',v:8},{s:'D',v:9}])}
+  ${row('4. Color (Flush)','Same suit ke 3 patte',[{s:'C',v:2},{s:'C',v:9},{s:'C',v:13}])}
+  ${row('5. Pair','Do patte same value ke',[{s:'S',v:10},{s:'D',v:10},{s:'C',v:4}])}
+  ${row('6. High Card','Sabse bade patte wala haath jeetta hai',[{s:'S',v:14},{s:'H',v:9},{s:'D',v:5}])}
+  <h3>Free Chips & Gifts</h3>
+  <ul>
+    <li><b>Daily Bonus:</b> Har din 5 Lakh Free Chips.</li>
+    <li><b>2-Hourly Bonus:</b> Har 2 ghante me 2 Lakh Free Chips.</li>
+    <li><b>Gallery Gift Box:</b> Har 10 minute me 2 Lakh Chips (Din me 6 baar).</li>
+    <li><b>Watch Ad:</b> Table Ante ka 5x Chips (Har 7 min me, din me 10 baar).</li>
+    <li><b>Gift Box:</b> Apne left side wale Gift Box par tap karke kisi bhi player ko gift bhejein!</li>
+  </ul>`;
+}
+
+const MODALS=['lobby','rulesM','brokeM','adModal','adCreditM','ssM'];
+const anyModalOpen=()=>MODALS.some(id=>!$('#'+id).hidden);
+
+function bind(){
+  $('#bChaal').onclick=()=>humanChaal(1);$('#bRaise').onclick=()=>humanChaal(2);$('#bPack').onclick=()=>humanPack();
+  $('#bSee').onclick=humanSee;$('#bSS').onclick=humanSS;$('#cards-0').onclick=humanSee;
+  $('#hLobby').onclick=()=>{buildLobby(false);$('#lobby').hidden=false};
+  $('#lClose').onclick=()=>{$('#lobby').hidden=true;if(S.started&&!S.active&&P[0].chips<S.boot)showLowChipsFlow()};
+  $('#hRules').onclick=$('#lRules').onclick=()=>{$('#rulesM').hidden=false};
+  $('#rClose').onclick=()=>$('#rulesM').hidden=true;
+
+  $('#lGiftBox').onclick=claimGalleryGift;
+  $('#lDailyBtn').onclick=claimDaily;
+  $('#l2HrBtn').onclick=claim2Hr;
+  $('#hFreeAd').onclick=triggerRewardedAd;
+  $('#brokeWatchAd').onclick=triggerRewardedAd;
+  $('#brokeGallery').onclick=()=>{$('#brokeM').hidden=true;buildLobby(false);$('#lobby').hidden=false};
+  $('#adCreditOk').onclick=()=>$('#adCreditM').hidden=true;
+
+  $('#hSound').onclick=()=>{save.mute=!save.mute;persist();$('#hSound').innerHTML=save.mute?'🔇':'🔊';SFX.init()};
+  $('#ssYes').onclick=()=>{$('#ssM').hidden=true;const r=S.ssResolve;S.ssResolve=null;r&&r(true)};
+  $('#ssNo').onclick=()=>{$('#ssM').hidden=true;const r=S.ssResolve;S.ssResolve=null;r&&r(false)};
+
+  $('#myGiftBtn').onclick=(e)=>{e.stopPropagation();selectedGift=null;document.querySelectorAll('.seat.bot').forEach(s=>s.classList.remove('gift-target'));$('#giftPicker').hidden=!$('#giftPicker').hidden};
+  document.addEventListener('click',()=>{$('#giftPicker').hidden=true});
+
+  $('#hLeave').onclick=leaveTableDirect;
+  $('#lExit').onclick=exitApp;
+
+  const unlockAudio=()=>{SFX.init();window.removeEventListener('click',unlockAudio);window.removeEventListener('touchstart',unlockAudio)};
+  window.addEventListener('click',unlockAudio);window.addEventListener('touchstart',unlockAudio);
+}
+
+buildSeats();buildGiftGrid();bind();buildRules();
+applyTheme(S.boot,false);
+$('#hSound').innerHTML=save.mute?'🔇':'🔊';
+renderChips();
+buildLobby(true);
+updateTimers();
+setInterval(updateTimers,1000);
+})();
+</script>
+</body>
+</html>
